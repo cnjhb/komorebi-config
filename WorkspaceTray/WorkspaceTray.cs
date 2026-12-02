@@ -308,6 +308,17 @@ namespace KomorebiTaskbarInfo
                 for (int i = 0; i < taskbars.Count; i++)
                 {
                     if (taskbars[i] != _strips[i].TaskbarHandle) { same = false; break; }
+                    // The handle survives a monitor layout change (the primary
+                    // taskbar stays Shell_TrayWnd, it just moves to another
+                    // display). Without this check the strip kept the old
+                    // DeviceName, never matched any monitor in komorebi's state
+                    // and rendered as an empty 140px pill after the external
+                    // monitor was disconnected.
+                    if (Native.MonitorDeviceOf(taskbars[i]) != _strips[i].DeviceName)
+                    {
+                        same = false;
+                        break;
+                    }
                 }
             }
             if (same) return;
